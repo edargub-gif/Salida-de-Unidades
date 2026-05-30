@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Salida de Unidades</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --card2:#1f2937;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --accent:#38bdf8;
+      --green:#22c55e;
+      --yellow:#facc15;
+      --red:#ef4444;
+      --orange:#fb923c;
+      --border:#334155;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(135deg,#020617,#0f172a);
+      color:var(--text);
+      min-height:100vh;
+      padding:18px;
+    }
+    .app{
+      max-width:980px;
+      margin:auto;
+    }
+    .header{
+      background:linear-gradient(135deg,#075985,#0f172a);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:20px;
+      margin-bottom:16px;
+      box-shadow:0 15px 35px rgba(0,0,0,.35);
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:1.45rem;
+    }
+    .subtitle{
+      color:#dbeafe;
+      line-height:1.45;
+      font-size:.95rem;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .card{
+      background:rgba(17,24,39,.92);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:15px;
+      box-shadow:0 10px 25px rgba(0,0,0,.25);
+    }
+    label{
+      display:block;
+      font-weight:bold;
+      margin-bottom:8px;
+      font-size:.92rem;
+    }
+    input{
+      width:100%;
+      padding:13px;
+      border-radius:13px;
+      border:1px solid #475569;
+      background:#020617;
+      color:white;
+      font-size:1.05rem;
+      outline:none;
+    }
+    input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(56,189,248,.15);
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    button{
+      border:none;
+      border-radius:14px;
+      padding:13px 16px;
+      font-weight:bold;
+      color:white;
+      background:#0284c7;
+      cursor:pointer;
+      font-size:.95rem;
+    }
+    button.secondary{background:#334155}
+    button:hover{filter:brightness(1.1)}
+    #installBtn{display:none;background:#22c55e;}
+    .result{
+      display:none;
+      margin-top:14px;
+    }
+    .status{
+      border-radius:18px;
+      padding:16px;
+      margin-bottom:14px;
+      font-weight:bold;
+      line-height:1.45;
+      border:1px solid var(--border);
+    }
+    .ok{background:rgba(34,197,94,.13); border-color:rgba(34,197,94,.45)}
+    .warn{background:rgba(250,204,21,.12); border-color:rgba(250,204,21,.45)}
+    .bad{background:rgba(239,68,68,.13); border-color:rgba(239,68,68,.45)}
+    .info{background:rgba(56,189,248,.12); border-color:rgba(56,189,248,.45)}
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(6,1fr);
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .metric{
+      background:#020617;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+    }
+    .metric small{
+      display:block;
+      color:var(--muted);
+      margin-bottom:7px;
+    }
+    .metric b{
+      font-size:1.28rem;
+    }
+    .section-title{
+      margin:16px 0 8px;
+      font-size:1.05rem;
+      color:#bfdbfe;
+    }
+
+    .table-scroll{
+      max-height:320px;
+      overflow:auto;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#020617;
+    }
+
+    .history-scroll{
+      max-height:260px;
+      overflow:auto;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#020617;
+    }
+
+    .history-scroll table{
+      min-width:920px;
+    }
+
+    .time-badge{
+      display:inline-block;
+      margin-top:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      background:rgba(56,189,248,.13);
+      border:1px solid rgba(56,189,248,.35);
+      color:#bfdbfe;
+      font-size:.9rem;
+      font-weight:bold;
+    }
+
+    .table-scroll table{
+      min-width:760px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:14px;
+      font-size:.92rem;
+    }
+    th,td{
+      border-bottom:1px solid var(--border);
+      padding:10px;
+      text-align:center;
+    }
+    th{
+      background:#0f172a;
+      color:#bfdbfe;
+    }
+    tr:last-child td{border-bottom:none}
+    .tag{
+      padding:5px 9px;
+      border-radius:999px;
+      font-size:.8rem;
+      font-weight:bold;
+      display:inline-block;
+    }
+    .tag.green{background:rgba(34,197,94,.18); color:#86efac}
+    .tag.yellow{background:rgba(250,204,21,.18); color:#fde68a}
+    .tag.red{background:rgba(239,68,68,.2); color:#fecaca}
+    .note{
+      color:var(--muted);
+      font-size:.9rem;
+      line-height:1.45;
+    }
+    .operator-answer{
+      background:#020617;
+      border:1px solid #38bdf8;
+      border-radius:18px;
+      padding:16px;
+      font-size:1.15rem;
+      line-height:1.55;
+      color:#e0f2fe;
+    }
+    .operator-answer b{
+      color:white;
+      font-size:1.25rem;
+    }
+    .advanced{
+      margin-top:12px;
+    }
+    .advanced summary{
+      cursor:pointer;
+      color:#bfdbfe;
+      font-weight:bold;
+      margin-bottom:10px;
+    }
+    .advanced-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    .details-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+      margin-top:12px;
+      margin-bottom:14px;
+    }
+    @media(max-width:760px){
+      .grid,.metrics,.advanced-grid,.details-grid{grid-template-columns:1fr}
+      body{padding:10px}
+      h1{font-size:1.2rem}
+    }
+  </style>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="application-name" content="Salida de Unidades">
+  <meta name="theme-color" content="#075985">
+  <meta name="background-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Salida de Unidades">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Salida de Unidades</h1>
+    <div class="subtitle">
+      Misión principal: <b>evitar sacar motores de línea</b> para reducir paros y arranques.
+      La app entrega una respuesta directa al operador: cuántas unidades mantener en línea y a cuántos MW ajustar cada unidad.
+      <div class="time-badge" id="reloj">Hora actual: --:--:--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <label>Potencia solicitada por CND (MW)</label>
+      <input id="demanda" type="number" value="192" min="0" step="0.1">
+    </div>
+
+    <div class="card">
+      <label>Motores actualmente en línea</label>
+      <input id="enLinea" type="number" value="15" min="0" max="15" step="1">
+    </div>
+
+    <div class="card">
+      <label>Motores que salen por falla/lavado/reparación</label>
+      <input id="fueraPlan" type="number" value="0" min="0" max="15" step="1">
+    </div>
+  </div>
+
+  <details class="card advanced">
+    <summary>Agregar detalle de unidad fuera de línea / reposo</summary>
+    <div class="note">
+      Estos datos son opcionales. Sirven para que la respuesta indique qué unidad sale por falla/lavado/reparación y cuál queda en reposo.
+    </div>
+    <div class="details-grid">
+      <div>
+        <label>Unidad que sale de línea</label>
+        <input id="unidadSale" type="text" placeholder="Ej. U-07">
+      </div>
+      <div>
+        <label>Motivo</label>
+        <input id="motivoSale" type="text" placeholder="Ej. falla, lavado, mantenimiento">
+      </div>
+      <div>
+        <label>Cantidad de unidades en reposo</label>
+        <input id="cantReposo" type="number" value="0" min="0" max="15" step="1">
+      </div>
+      <div>
+        <label>Unidad en reposo</label>
+        <input id="unidadReposo" type="text" placeholder="Ej. U-12">
+      </div>
+    </div>
+  </details>
+
+  <div class="btns">
+    <button onclick="calcular()">Calcular recomendación</button>
+    <button class="secondary" onclick="limpiar()">Limpiar</button>
+    <button class="secondary" onclick="exportarHistorial()">Exportar historial CSV</button>
+    <button class="secondary" onclick="borrarHistorial()">Borrar historial</button>
+    <button id="installBtn">Instalar app</button>
+  </div>
+
+  <details class="card advanced">
+    <summary>Modificar parámetros técnicos</summary>
+    <div class="note">
+      Estos valores normalmente no se cambian. Se dejan aquí por si operación necesita ajustar el criterio.
+    </div>
+    <div class="advanced-grid">
+      <div>
+        <label>MW mínimo por motor</label>
+        <input id="minMW" type="number" value="12" step="0.1">
+      </div>
+      <div>
+        <label>MW máximo por motor</label>
+        <input id="maxMW" type="number" value="16.5" step="0.1">
+      </div>
+      <div>
+        <label>Total motores planta</label>
+        <input id="totalMotores" type="number" value="15" step="1">
+      </div>
+
+      <div>
+        <label>Servicios propios por unidad (MW)</label>
+        <input id="servicioPropio" type="number" value="0.20" step="0.01">
+      </div>
+    </div>
+  </details>
+
+  <div id="resultado" class="result">
+    <div id="estado" class="status"></div>
+
+    <div class="metrics">
+      <div class="metric">
+        <small>Unidades a mantener en línea</small>
+        <b id="mQuedan">-</b>
+      </div>
+      <div class="metric">
+        <small>Potencia a ajustar por unidad</small>
+        <b id="mwUnidad">-</b>
+      </div>
+      <div class="metric">
+        <small>Potencia bruta total</small>
+        <b id="rango">-</b>
+      </div>
+      <div class="metric">
+        <small>Servicios propios</small>
+        <b id="servicios">-</b>
+      </div>
+
+      <div class="metric">
+        <small>Acción para operador</small>
+        <b id="decision">-</b>
+      </div>
+
+      <div class="metric">
+        <small>Unidades a máxima potencia para despachar lo solicitado por CND</small>
+        <b id="unidadesMax">-</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Respuesta para operador</div>
+      <div id="recomendacion" class="operator-answer"></div>
+    </div>
+
+
+    <div class="card">
+      <div class="section-title">Simular entrada de unidad reparada</div>
+      <div class="note">El simulador parte de las unidades que la app recomendó mantener en línea.</div>
+      <div class="details-grid">
+        <div>
+          <label>Unidad reparada</label>
+          <input id="unidadReparada" type="text" placeholder="Ej. U-05">
+        </div>
+        <div>
+          <label>Unidades a simular entrando</label>
+          <input id="cantEntranSim" type="number" value="1" min="1" max="15" step="1">
+        </div>
+        <div>
+          <label>Acción</label>
+          <button onclick="simularEntrada()" style="width:100%;">Simular entrada</button>
+        </div>
+      </div>
+      <div id="resultadoSimulacion" class="operator-answer" style="display:none; margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Escenarios posibles</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Escenario</th>
+              <th>Motores</th>
+              <th>MW/unidad</th>
+              <th>Estado</th>
+              <th>Comentario</th>
+            </tr>
+          </thead>
+          <tbody id="tablaEscenarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Historial de cálculos</div>
+      <div class="history-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha y hora</th>
+              <th>CND neta</th>
+              <th>En línea inicial</th>
+              <th>Rep/Falla/Lavado</th>
+              <th>Reposo</th>
+              <th>Mantener</th>
+              <th>Bruta total</th>
+              <th>MW bruto/unidad</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tablaHistorial"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function n(v){ return Number(v) || 0; }
+
+function fechaHoraActual(){
+  const d = new Date();
+  return d.toLocaleString("es-HN", {
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit",
+    hour12:false
+  });
+}
+
+function actualizarReloj(){
+  const el = document.getElementById("reloj");
+  if(el) el.textContent = "Hora actual: " + fechaHoraActual();
+}
+
+function obtenerHistorial(){
+  try{
+    return JSON.parse(localStorage.getItem("historialUnidadesLinea") || "[]");
+  }catch(e){
+    return [];
+  }
+}
+
+function guardarHistorial(registro){
+  const historial = obtenerHistorial();
+  historial.unshift(registro);
+  localStorage.setItem("historialUnidadesLinea", JSON.stringify(historial.slice(0,100)));
+  renderHistorial();
+}
+
+function renderHistorial(){
+  const tabla = document.getElementById("tablaHistorial");
+  if(!tabla) return;
+  const historial = obtenerHistorial();
+  tabla.innerHTML = "";
+  historial.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.fecha}</td>
+      <td>${r.demandaNeta} MW</td>
+      <td>${r.enLinea}</td>
+      <td>${r.fueraPlan}</td>
+      <td>${r.reposo}</td>
+      <td>${r.mantener}</td>
+      <td>${r.brutaTotal} MW</td>
+      <td>${r.mwUnidad} MW</td>
+      <td>${r.accion}</td>
+    `;
+    tabla.appendChild(tr);
+  });
+}
+
+function exportarHistorial(){
+  const historial = obtenerHistorial();
+  if(historial.length === 0){
+    alert("No hay historial para exportar.");
+    return;
+  }
+
+  const headers = ["Fecha y hora","CND neta MW","En línea inicial","Rep/Falla/Lavado","Reposo","Mantener","Bruta total MW","MW bruto/unidad","Acción"];
+  const rows = historial.map(r => [
+    r.fecha, r.demandaNeta, r.enLinea, r.fueraPlan, r.reposo, r.mantener, r.brutaTotal, r.mwUnidad, r.accion
+  ]);
+
+  const csv = [headers, ...rows].map(row => row.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "historial_unidades_en_linea.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function borrarHistorial(){
+  if(confirm("¿Deseas borrar el historial de cálculos?")){
+    localStorage.removeItem("historialUnidadesLinea");
+    renderHistorial();
+  }
+}
+
+function fmt(v){
+  if(!isFinite(v)) return "-";
+  return v.toFixed(2);
+}
+
+function calcular(){
+  const demanda = n(document.getElementById("demanda").value);
+  const enLinea = Math.floor(n(document.getElementById("enLinea").value));
+  const fueraPlan = Math.floor(n(document.getElementById("fueraPlan").value));
+  const minMW = n(document.getElementById("minMW").value);
+  const maxMW = n(document.getElementById("maxMW").value);
+  const totalMotores = Math.floor(n(document.getElementById("totalMotores").value));
+  const servicioPropio = n(document.getElementById("servicioPropio").value);
+  const unidadSale = document.getElementById("unidadSale").value.trim();
+  const motivoSale = document.getElementById("motivoSale").value.trim();
+  const cantReposo = Math.floor(n(document.getElementById("cantReposo").value));
+  const unidadReposo = document.getElementById("unidadReposo").value.trim();
+
+  let accionReparacion = "";
+  let accionReposo = "";
+  let detalleUnidades = "";
+
+  if(fueraPlan > 0){
+    accionReparacion = `Sacar <b>${fueraPlan}</b> unidad(es) a reparación/falla/lavado`;
+    if(unidadSale){
+      accionReparacion += `: <b>${unidadSale}</b>${motivoSale ? " por " + motivoSale : ""}`;
+    }
+    accionReparacion += ".";
+    detalleUnidades += `<br>${accionReparacion}`;
+  }
+
+  if(cantReposo > 0 || unidadReposo){
+    const cantTxt = cantReposo > 0 ? cantReposo : 1;
+    accionReposo = `Sacar <b>${cantTxt}</b> unidad(es) a reposo`;
+    if(unidadReposo){
+      accionReposo += `: <b>${unidadReposo}</b>`;
+    }
+    accionReposo += ".";
+    detalleUnidades += `<br>${accionReposo}`;
+  }
+
+  const resultado = document.getElementById("resultado");
+  const estado = document.getElementById("estado");
+  const recomendacion = document.getElementById("recomendacion");
+  const tabla = document.getElementById("tablaEscenarios");
+
+  resultado.style.display = "block";
+  tabla.innerHTML = "";
+
+  if(demanda <= 0 || enLinea <= 0 || totalMotores <= 0 || minMW <= 0 || maxMW <= 0 || minMW >= maxMW){
+    estado.className = "status bad";
+    estado.innerHTML = "⚠️ Revisa los datos ingresados. Hay valores inválidos.";
+    return;
+  }
+
+  if(enLinea > totalMotores){
+    estado.className = "status bad";
+    estado.innerHTML = "⚠️ Los motores en línea no pueden ser mayores que el total de motores de planta.";
+    return;
+  }
+
+  if((fueraPlan + cantReposo) > enLinea){
+    estado.className = "status bad";
+    estado.innerHTML = "⚠️ La suma de unidades a reparación/falla/lavado y reposo no puede ser mayor que los motores actualmente en línea.";
+    return;
+  }
+
+  const quedan = enLinea - fueraPlan - cantReposo;
+  let unidadesFinales = quedan;
+  let totalServicios = unidadesFinales * servicioPropio;
+  let demandaBruta = demanda + totalServicios;
+
+  let mwQuedan = demandaBruta / unidadesFinales;
+  const capacidadQuedan = quedan * maxMW;
+  const minimoQuedan = quedan * minMW;
+
+  document.getElementById("mQuedan").textContent = quedan;
+  document.getElementById("mwUnidad").textContent = fmt(mwQuedan) + " MW";
+  document.getElementById("rango").textContent = fmt(demandaBruta) + " MW";
+  document.getElementById("servicios").textContent = fmt(totalServicios) + " MW";
+
+  const netoMaxPorUnidad = maxMW - servicioPropio;
+  const unidadesMaxPotencia = netoMaxPorUnidad > 0 ? Math.ceil(demanda / netoMaxPorUnidad) : 0;
+  document.getElementById("unidadesMax").textContent = unidadesMaxPotencia + " unidades";
+
+  let decision = "";
+  let clase = "";
+  let mensaje = "";
+  let rec = "";
+
+  if(quedan <= 0){
+    clase = "bad";
+    decision = "No válido";
+    mensaje = "❌ No quedarían motores en línea.";
+    rec = `No válido. Debe quedar al menos <b>1 unidad en línea</b>.${detalleUnidades}`;
+  } else if(demanda > capacidadQuedan){
+    clase = "bad";
+    decision = "Entrar unidad";
+    mensaje = "❌ Falta capacidad con las unidades disponibles.";
+    const minNecesarios = Math.ceil(demanda / maxMW);
+    const faltan = Math.max(0, minNecesarios - quedan);
+    rec = `Mantener <b>${quedan}</b> unidades en línea no cubre la demanda. 
+           Se requieren mínimo <b>${minNecesarios}</b> unidades por capacidad bruta. A máxima potencia neta equivalente, serían <b>${unidadesMaxPotencia}</b> unidades. 
+           Deben entrar <b>${faltan}</b> unidad(es) o evitar sacar unidades por reparación/falla/lavado o reposo.${detalleUnidades}`;
+  } else if(mwQuedan >= minMW && mwQuedan <= maxMW){
+    clase = "ok";
+    decision = "Mantener";
+    if((fueraPlan + cantReposo) > 0){
+      mensaje = "✅ Ajuste válido considerando las unidades que salen de línea.";
+      decision = `Rep/Falla: ${fueraPlan} | Reposo: ${cantReposo}`;
+      rec = `${accionReparacion ? accionReparacion + "<br>" : ""}
+             ${accionReposo ? accionReposo + "<br>" : ""}
+             Mantener <b>${quedan}</b> unidades en línea.<br>
+             Ajustar cada unidad a <b>${fmt(mwQuedan)} MW brutos</b>.<br>
+             No sacar unidades adicionales.<br>Unidades mínimas a máxima potencia para cubrir CND: <b>${unidadesMaxPotencia}</b>.<br>Considerando servicios propios de <b>${fmt(servicioPropio)} MW</b> por unidad.`;
+    } else {
+      mensaje = "✅ Ajuste válido sin sacar unidades.";
+      rec = `Mantener <b>${quedan}</b> unidades en línea.<br>
+             Ajustar cada unidad a <b>${fmt(mwQuedan)} MW brutos</b>.<br>
+             No sacar unidades.<br>Unidades mínimas a máxima potencia para cubrir CND: <b>${unidadesMaxPotencia}</b>.<br>Considerando servicios propios de <b>${fmt(servicioPropio)} MW</b> por unidad.${detalleUnidades}`;
+    }
+  } else if(mwQuedan < minMW){
+    const maxMotoresValidos = Math.floor(demanda / minMW);
+    const unidadesMantener = Math.max(1, Math.min(maxMotoresValidos, quedan));
+    const unidadesSacar = quedan - unidadesMantener;
+    const nuevoMW = demanda / unidadesMantener;
+
+    if(unidadesSacar > 0 && nuevoMW <= maxMW){
+      clase = "warn";
+      unidadesFinales = unidadesMantener;
+      totalServicios = unidadesFinales * servicioPropio;
+      demandaBruta = demanda + totalServicios;
+      mwQuedan = demandaBruta / unidadesFinales;
+
+      decision = "Reposo: " + unidadesSacar;
+      mensaje = "⚠️ La carga por unidad queda por debajo del mínimo permitido.";
+      rec = `${accionReparacion ? accionReparacion + "<br>" : ""}
+             ${accionReposo ? accionReposo + "<br>" : ""}
+             Sacar adicionalmente <b>${unidadesSacar}</b> unidad(es) a reposo.<br>
+             Mantener <b>${unidadesFinales}</b> unidades en línea.<br>
+             Ajustar cada unidad a <b>${fmt(mwQuedan)} MW brutos</b>.<br>
+             Servicios propios calculados con <b>${unidadesFinales}</b> unidades recomendadas.`;
+      document.getElementById("mQuedan").textContent = unidadesFinales;
+      document.getElementById("mwUnidad").textContent = fmt(mwQuedan) + " MW";
+    } else {
+      clase = "bad";
+      decision = "Revisar";
+      mensaje = "❌ La demanda es demasiado baja para el mínimo técnico.";
+      rec = `No se puede sostener el mínimo de <b>${minMW} MW</b> por unidad con esta demanda. Revisar condición operativa.${detalleUnidades}`;
+    }
+  } else {
+    clase = "bad";
+    decision = "Entrar unidad";
+    mensaje = "❌ La carga por unidad supera el máximo permitido.";
+    const minNecesarios = Math.ceil(demanda / maxMW);
+    const faltan = Math.max(0, minNecesarios - quedan);
+    rec = `Entrar <b>${faltan}</b> unidad(es).<br>
+           Mantener mínimo <b>${minNecesarios}</b> unidades en línea.<br>
+           Ajustar cada unidad a aproximadamente <b>${fmt((demanda + (minNecesarios*servicioPropio))/minNecesarios)} MW brutos</b>.${detalleUnidades}`;
+  }
+
+  estado.className = "status " + clase;
+  estado.innerHTML = mensaje;
+  recomendacion.innerHTML = rec;
+  // Refrescar indicadores con las unidades finales recomendadas.
+  document.getElementById("mQuedan").textContent = unidadesFinales;
+  document.getElementById("mwUnidad").textContent = fmt(mwQuedan) + " MW";
+  document.getElementById("rango").textContent = fmt(demandaBruta) + " MW";
+  document.getElementById("servicios").textContent = fmt(totalServicios) + " MW";
+  document.getElementById("decision").textContent = decision;
+
+  guardarHistorial({
+    fecha: fechaHoraActual(),
+    demandaNeta: fmt(demanda),
+    enLinea: enLinea,
+    fueraPlan: fueraPlan,
+    reposo: cantReposo,
+    mantener: document.getElementById("mQuedan").textContent,
+    brutaTotal: document.getElementById("rango").textContent.replace(" MW",""),
+    mwUnidad: document.getElementById("mwUnidad").textContent.replace(" MW","").replace(" brutos",""),
+    accion: document.getElementById("decision").textContent
+  });
+
+  // Escenarios posibles: 2 unidades arriba y 2 abajo del objetivo calculado
+  let objetivoEscenario = Number(String(document.getElementById("mQuedan").textContent).replace(/[^0-9]/g,"")) || quedan;
+
+  for(let m = objetivoEscenario + 2; m >= objetivoEscenario - 2; m--){
+    if(m < 1 || m > totalMotores) continue;
+
+    let nombre = "Escenario";
+    if(m === objetivoEscenario){
+      nombre = "Objetivo calculado";
+    } else if(m > objetivoEscenario){
+      nombre = "+" + (m - objetivoEscenario) + " unidad(es)";
+    } else {
+      nombre = "-" + (objetivoEscenario - m) + " unidad(es)";
+    }
+
+    addRow(nombre, m, demanda, minMW, maxMW, m === objetivoEscenario);
+  }
+}
+
+
+function simularEntrada(){
+  const demanda = n(document.getElementById("demanda").value);
+  const cantEntranSim = Math.floor(n(document.getElementById("cantEntranSim").value));
+  const unidadReparada = document.getElementById("unidadReparada").value.trim();
+  const minMW = n(document.getElementById("minMW").value);
+  const maxMW = n(document.getElementById("maxMW").value);
+  const servicioPropio = n(document.getElementById("servicioPropio").value);
+  const totalMotores = Math.floor(n(document.getElementById("totalMotores").value));
+  const box = document.getElementById("resultadoSimulacion");
+
+  box.style.display = "block";
+
+  if(demanda <= 0){
+    box.innerHTML = "⚠️ Primero ingresa la potencia solicitada por CND.";
+    return;
+  }
+
+  // Base del simulador:
+  // Usa las unidades que la app recomendó mantener en línea, no las unidades iniciales ingresadas.
+  const unidadesBase = Number(String(document.getElementById("mQuedan").textContent).replace(/[^0-9]/g,""));
+
+  if(!unidadesBase || unidadesBase <= 0){
+    box.innerHTML = "⚠️ Primero presiona <b>Calcular recomendación</b>. El simulador parte de las unidades recomendadas por la app.";
+    return;
+  }
+
+  const unidadesSimuladas = unidadesBase + cantEntranSim;
+
+  if(unidadesSimuladas > totalMotores){
+    box.innerHTML = `⚠️ No se puede simular. Las unidades en línea superarían el total de motores de planta: <b>${totalMotores}</b>.`;
+    return;
+  }
+
+  const brutaBase = demanda + (unidadesBase * servicioPropio);
+  const mwBase = brutaBase / unidadesBase;
+
+  const brutaSimulada = demanda + (unidadesSimuladas * servicioPropio);
+  const mwSimulado = brutaSimulada / unidadesSimuladas;
+
+  const nombreUnidad = unidadReparada ? ` la unidad reparada <b>${unidadReparada}</b>` : ` <b>${cantEntranSim}</b> unidad(es) reparada(s)`;
+
+  if(mwSimulado >= minMW && mwSimulado <= maxMW){
+    box.innerHTML = `✅ <b>Conviene entrar${nombreUnidad}</b>.<br>
+      Base recomendada por la app: <b>${unidadesBase}</b> unidades en línea a <b>${fmt(mwBase)} MW brutos</b>.<br>
+      Con la entrada simulada quedarían <b>${unidadesSimuladas}</b> unidades en línea.<br>
+      Nueva potencia bruta total: <b>${fmt(brutaSimulada)} MW</b>.<br>
+      Nuevo ajuste por unidad: <b>${fmt(mwSimulado)} MW brutos</b>.<br>
+      La unidad queda dentro del rango operativo permitido.`;
+  } else if(mwSimulado < minMW){
+    box.innerHTML = `⚠️ <b>Mejor mantener fuera${nombreUnidad}</b> por ahora.<br>
+      Base recomendada por la app: <b>${unidadesBase}</b> unidades en línea a <b>${fmt(mwBase)} MW brutos</b>.<br>
+      Si entra, quedarían <b>${unidadesSimuladas}</b> unidades en línea y cada una bajaría a <b>${fmt(mwSimulado)} MW brutos</b>.<br>
+      Eso está por debajo del mínimo de <b>${minMW} MW</b>. Esperar mayor solicitud del CND.`;
+  } else {
+    box.innerHTML = `✅ <b>Conviene entrar${nombreUnidad}</b> por necesidad de capacidad.<br>
+      Base recomendada por la app: <b>${unidadesBase}</b> unidades en línea a <b>${fmt(mwBase)} MW brutos</b>.<br>
+      Con la entrada simulada quedarían <b>${unidadesSimuladas}</b> unidades en línea.<br>
+      Aun así, cada unidad quedaría a <b>${fmt(mwSimulado)} MW brutos</b>.<br>
+      Revisar si se requieren más unidades para no superar el máximo de <b>${maxMW} MW</b>.`;
+  }
+}
+
+function addRow(nombre, motores, demanda, minMW, maxMW, principal){
+  const tabla = document.getElementById("tablaEscenarios");
+  const servicioPropioActual = n(document.getElementById("servicioPropio")?.value || 0);
+  const mw = (demanda + (motores * servicioPropioActual)) / motores;
+  let tag = "";
+  let comentario = "";
+
+  if(mw >= minMW && mw <= maxMW){
+    tag = '<span class="tag green">Válido</span>';
+    comentario = principal ? "Respuesta base del cálculo." : "Técnicamente válido.";
+  } else if(mw < minMW){
+    tag = '<span class="tag yellow">Bajo mínimo</span>';
+    comentario = "Demasiadas unidades para la demanda.";
+  } else {
+    tag = '<span class="tag red">Sobre máximo</span>';
+    comentario = "Falta capacidad o faltan unidades.";
+  }
+
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${nombre}</td>
+    <td>${motores}</td>
+    <td>${fmt(mw)}</td>
+    <td>${tag}</td>
+    <td>${comentario}</td>
+  `;
+  tabla.appendChild(tr);
+}
+
+function limpiar(){
+  document.getElementById("demanda").value = "";
+  document.getElementById("enLinea").value = "";
+  document.getElementById("fueraPlan").value = "0";
+  document.getElementById("cantReposo").value = "0";
+  document.getElementById("unidadSale").value = "";
+  document.getElementById("motivoSale").value = "";
+  document.getElementById("unidadReposo").value = "";
+  document.getElementById("resultado").style.display = "none";
+}
+
+actualizarReloj();
+setInterval(actualizarReloj, 1000);
+renderHistorial();
+</script>
+
+<script>
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn) installBtn.style.display = "inline-block";
+});
+
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) {
+      alert("Para instalar, abre esta app desde HTTPS o localhost. En Chrome/Edge usa Instalar app o Agregar a pantalla principal.");
+      return;
+    }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = "none";
+  });
+}
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+  });
+}
+</script>
+</body>
+</html>
